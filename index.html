@@ -13,7 +13,19 @@
     --accent: #0071e3;
     --danger: #ff3b30;
     --border: #e5e5e7;
+    --shadow: 0 4px 20px rgba(0,0,0,0.06);
   }
+  [data-theme="dark"] {
+    --bg: #1c1c1e;
+    --card: #2c2c2e;
+    --text: #f5f5f7;
+    --muted: #8e8e93;
+    --accent: #0a84ff;
+    --danger: #ff453a;
+    --border: #3a3a3c;
+    --shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  body, .app, button, input { transition: background 0.2s, color 0.2s, border-color 0.2s; }
   * { box-sizing: border-box; }
   body {
     margin: 0;
@@ -31,13 +43,28 @@
     background: var(--card);
     border-radius: 14px;
     padding: 28px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    box-shadow: var(--shadow);
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
   }
   h1 {
-    margin: 0 0 20px;
+    margin: 0;
     font-size: 28px;
     font-weight: 600;
   }
+  .btn-theme {
+    background: transparent;
+    color: var(--text);
+    font-size: 20px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    line-height: 1;
+  }
+  .btn-theme:hover { background: var(--bg); }
   .input-row {
     display: flex;
     gap: 8px;
@@ -145,7 +172,10 @@
 </head>
 <body>
   <div class="app">
-    <h1>Todos</h1>
+    <div class="header">
+      <h1>Todos</h1>
+      <button class="btn-theme" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+    </div>
     <form class="input-row" id="todo-form">
       <input
         id="new-todo"
@@ -170,8 +200,24 @@
 
 <script>
   const STORAGE_KEY = "todos.v1";
+  const THEME_KEY = "todos.theme";
   let todos = load();
   let filter = "all";
+
+  const themeBtn = document.getElementById("theme-toggle");
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeBtn.textContent = theme === "dark" ? "☀️" : "🌙";
+  }
+  const savedTheme =
+    localStorage.getItem(THEME_KEY) ||
+    (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  applyTheme(savedTheme);
+  themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
 
   const form = document.getElementById("todo-form");
   const input = document.getElementById("new-todo");
